@@ -1,10 +1,6 @@
 ## 移动机器人自动巡逻
 
-##### 基于Gazebo的移动机器人巡航项目。
-
-C++17	ROS 2	Gazebo	URDF	ROS control	Navigation 2	Docker
-
-控制仿真环境中为移动机器人进行**自动巡检**，在通过标记点时进行语音播报与拍照。
+**基于Gazebo的移动机器人巡航项目(C++17 ROS 2 Gazebo URDF ROS control Navigation 2 Docker)：**控制仿真环境中为移动机器人进行自动巡检，在通过标记点时进行语音播报与拍照。
 
 **项目启动**：使用dockerfile安装镜像。在本机器上打开图形访问权限，创建docker容器并指定访问图形处理设备，编译运行项目，按顺序启动launch文件，1.movebot_description，2.movebot_naviagton2，3.movebot_autopatrol。
 
@@ -22,6 +18,16 @@ movebot_autopatrol：负责自动巡逻功能的实现，包括机器人初始�
 
 运行movebot_description启动仿真。
 
+![1](https://github.com/HelloDVA/Movebot/blob/main/1.png)
+
 运行movebot_navigation2启动Navigation2。
 
+![2](https://github.com/HelloDVA/Movebot/blob/main/2.png)
+
 运行movebot_autopatrol启动自动巡航。
+
+![3](https://github.com/HelloDVA/Movebot/blob/main/3.png)
+
+启动后的tf变换结果图
+
+![tf](https://github.com/HelloDVA/Movebot/blob/main/tf.pdf)
