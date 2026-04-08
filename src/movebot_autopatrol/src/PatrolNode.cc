@@ -17,7 +17,7 @@ PatrolNode::PatrolNode(const std::string& node_name)
 
     initial_pose_pub_ =  this->create_publisher<geometry_msgs::msg::PoseWithCovarianceStamped>("/initialpose", 10);
     nav_client_ = rclcpp_action::create_client<nav2_msgs::action::NavigateToPose>(this, "navigate_to_pose");
-    speak_client_ = this->create_client<movebot_interfaces::srv::SpeakText>("speak_text");
+    speak_client_ = this->create_client<movebot_interfaces::srv::SpeakText>("speak_text", 5, 100);
 
     tf_buffer_ = std::make_shared<tf2_ros::Buffer>(this->get_clock());
     tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
@@ -158,17 +158,14 @@ void PatrolNode::Speak(const std::string& text) {
 
     auto request = std::make_shared<movebot_interfaces::srv::SpeakText::Request>();
     request->text = text;
-    auto future_result = speak_client_->async_send_request(request);    
-    if (rclcpp::spin_until_future_complete(this->get_node_base_interface(), future_result) != rclcpp::FutureReturnCode::SUCCESS) {
-        RCLCPP_WARN(this->get_logger(), "语音合成服务请求失败");
-        return;
-    }
-    auto response = future_result.get();
-    if (response->result) {
-        RCLCPP_INFO(this->get_logger(), "语音合成成功:[%s]", text.c_str());
-    } else {
-        RCLCPP_INFO(this->get_logger(), "语音合成失败:[%s]", text.c_str());
-    }
+    auto future_result = speak_client_->async_send_request(request, [this, text](){
+        auto response = future_result.get();
+        if (response->result) {
+            RCLCPP_INFO(this->get_logger(), "语音合成成功:[%s]", text.c_str());
+        } else {
+            RCLCPP_INFO(this->get_logger(), "语音合成失败:[%s]", text.c_str());
+        }
+    });    
 }
 
 void PatrolNode::ImageCallback(sensor_msgs::msg::Image::SharedPtr msg) {
