@@ -1,8 +1,11 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
    <xacro:include filename="$(find movebot_description)/urdf/fishbot/common_inertia.xacro" />
+   
     <xacro:macro name="base_xacro" params="length radius">
-     <link name="base_footprint" />
+
+        <link name="base_footprint" />
 
         <joint name="base_joint" type="fixed">
             <parent link="base_footprint" />

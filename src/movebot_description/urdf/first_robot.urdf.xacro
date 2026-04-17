@@ -38,6 +38,7 @@
 
     <!-- 传递参数调用 base_link 模块 -->
     <xacro:base_link length="0.12" radius="0.1" />
+
     <!-- 传递参数调用 imu 模块 -->
     <xacro:imu_link imu_name="imu_up" xyz="0 0 0.02" />
     <xacro:imu_link imu_name="imu_down" xyz="0 0 -0.02" />

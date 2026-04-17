@@ -17,7 +17,7 @@ PatrolNode::PatrolNode(const std::string& node_name)
 
     initial_pose_pub_ =  this->create_publisher<geometry_msgs::msg::PoseWithCovarianceStamped>("/initialpose", 10);
     nav_client_ = rclcpp_action::create_client<nav2_msgs::action::NavigateToPose>(this, "navigate_to_pose");
-    speak_client_ = this->create_client<movebot_interfaces::srv::SpeakText>("speak_text", 5, 100);
+    speak_client_ = this->create_client<movebot_interfaces::srv::SpeakText>("speak_text", 5, 10);
 
     tf_buffer_ = std::make_shared<tf2_ros::Buffer>(this->get_clock());
     tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);

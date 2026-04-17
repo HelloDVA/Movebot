@@ -1,7 +1,10 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
    <xacro:include filename="$(find movebot_description)/urdf/fishbot/common_inertia.xacro" />
+
     <xacro:macro name="caster_xacro" params="caster_name xyz">
+
         <link name="${caster_name}_caster_link">
             <visual>
                 <origin xyz="0 0 0" rpy="0 0 0" />
@@ -29,7 +32,6 @@
             <kp value="1000000000.0" />
             <kd value="1.0" />
         </gazebo>
-
         <joint name="${caster_name}_caster_joint" type="fixed">
             <parent link="base_link" />
             <child link="${caster_name}_caster_link" />
@@ -38,4 +40,5 @@
         </joint>
 
     </xacro:macro>
+
 </robot>
