@@ -25,12 +25,12 @@ class PatrolNode : public rclcpp::Node{
         void InitRobotPose();
         std::vector<std::array<double, 3>> GetTargetPoints();
         geometry_msgs::msg::PoseStamped CreatePoseFromXYYaw(double x, double y, double yaw);
-        bool NavToPose(const geometry_msgs::msg::PoseStamped& target_pose);
+        //bool NavToPose(const geometry_msgs::msg::PoseStamped& target_pose);
+        bool NavToPose(double x, double y, double yaw);
         void Speak(const std::string& text);
         void RecordImage();
 
     private:
-        // ros 变量
         rclcpp::Publisher<geometry_msgs::msg::PoseWithCovarianceStamped>::SharedPtr initial_pose_pub_;
         rclcpp_action::Client<nav2_msgs::action::NavigateToPose>::SharedPtr nav_client_;
         rclcpp::Client<movebot_interfaces::srv::SpeakText>::SharedPtr speak_client_;

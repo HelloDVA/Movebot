@@ -104,17 +104,19 @@ geometry_msgs::msg::PoseStamped PatrolNode::CreatePoseFromXYYaw(double x, double
     return pose;
 }
 
-bool PatrolNode::NavToPose(const geometry_msgs::msg::PoseStamped& target_pose) {
+bool PatrolNode::NavToPose(double x, double y, double yaw) {
     // 确保nav客户端准备就绪 
     if (!nav_client_->wait_for_action_server()) {
         RCLCPP_ERROR(this->get_logger(), "Nav2 Action server not available!");
         return false;
     }
-    
-    nav2_msgs::action::NavigateToPose::Goal goal;
-    goal.pose = target_pose;
-    auto send_goal_options = rclcpp_action::Client<nav2_msgs::action::NavigateToPose>::SendGoalOptions();
 
+    nav2_msgs::action::NavigateToPose::Goal goal;
+    geometry_msgs::msg::PoseStamped target_pose = CreatePoseFromXYYaw(x, y, yaw);
+    goal.pose = target_pose;
+
+    auto send_goal_options = rclcpp_action::Client<nav2_msgs::action::NavigateToPose>::SendGoalOptions();
+    // response, feedback, result, callback
     send_goal_options.goal_response_callback = [this](const rclcpp_action::ClientGoalHandle<nav2_msgs::action::NavigateToPose>::SharedPtr & goal_handle) {
         if (!goal_handle) {
             RCLCPP_ERROR(this->get_logger(), "导航目标被服务器拒绝");
@@ -122,18 +124,23 @@ bool PatrolNode::NavToPose(const geometry_msgs::msg::PoseStamped& target_pose) {
             RCLCPP_INFO(this->get_logger(), "导航目标被接受，等待结果...");
         }
     };
-
     send_goal_options.feedback_callback = [this](rclcpp_action::ClientGoalHandle<nav2_msgs::action::NavigateToPose>::SharedPtr, const std::shared_ptr<const nav2_msgs::action::NavigateToPose::Feedback> feedback) {
             RCLCPP_INFO(this->get_logger(), "导航反馈: 剩余距离 %.2f", feedback->distance_remaining);
     };
-
-    send_goal_options.result_callback = [this](const rclcpp_action::ClientGoalHandle<nav2_msgs::action::NavigateToPose>::WrappedResult & result) {
+    send_goal_options.result_callback = [this, x, y](const rclcpp_action::ClientGoalHandle<nav2_msgs::action::NavigateToPose>::WrappedResult & result) {
+        char text_buf[256];
         switch (result.code) {
             case rclcpp_action::ResultCode::SUCCEEDED:
                 RCLCPP_INFO(this->get_logger(), "导航成功！");
+                snprintf(text_buf, sizeof(text_buf), "已经到达目标点%.2f,%.2f,准备记录图像", x, y);
+                this->Speak(text_buf);
+                this->RecordImage();
+                this->Speak("记录图像完成");
                 break;
             case rclcpp_action::ResultCode::ABORTED:
                 RCLCPP_ERROR(this->get_logger(), "导航被中止");
+                snprintf(text_buf, sizeof(text_buf), "导航中止");
+                this->Speak(text_buf);
                 break;
             case rclcpp_action::ResultCode::CANCELED:
                 RCLCPP_WARN(this->get_logger(), "导航被取消");
@@ -248,16 +255,16 @@ int main(int argc, char* argv[]) {
             double yaw = point[2];
             auto target_pose = patrol_node->CreatePoseFromXYYaw(x, y, yaw);
             
-            // 临时缓冲区
+            // 语音转换临时缓冲区
             char text_buf[256];
             snprintf(text_buf, sizeof(text_buf), "准备前往目标点%.2f,%.2f", x, y);
             patrol_node->Speak(text_buf);
             if (patrol_node->NavToPose(target_pose)) {
-                snprintf(text_buf, sizeof(text_buf), "已经到达目标点%.2f,%.2f,准备记录图像", x, y);
-                patrol_node->Speak(text_buf);
-                patrol_node->RecordImage();
-                patrol_node->Speak("记录图像完成");
+                // Navigating. The robot can do other things.
+            } else {
+
             }
+
             // 到达失败处理
             rclcpp::sleep_for(std::chrono::milliseconds(2000));
         }
